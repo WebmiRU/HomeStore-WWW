@@ -29,6 +29,13 @@ export function useThumbnail() {
     return `${apiOrigin()}/image/${key}/${sha256}`
   }
 
+  // SVG не имеет фиксированного разрешения: используем оригинал при любом
+  // размере. URL нужен и для компактных ресурсов логотипов и аватаров,
+  // где MIME отдельно не передаётся.
+  function isSvg(image: ThumbSource | null | undefined, originalUrl?: string | null): boolean {
+    return image?.mime === 'image/svg+xml' || /\.svg(?:[?#]|$)/i.test(originalUrl ?? '')
+  }
+
   /** Наибольшая сторона, доступная из этой картинки по данной обрезке. */
   function limitFor(image: ThumbSource | null | undefined, crop: Crop): number | null {
     const fromServer = image?.thumbs?.[crop]
@@ -75,7 +82,7 @@ export function useThumbnail() {
     crop: Crop = 'cover',
     originalUrl?: string | null,
   ): string {
-    if (!image?.sha256) return ''
+    if (!image?.sha256 || isSvg(image, originalUrl)) return ''
 
     const limit = limitFor(image, crop)
     const parts: string[] = []
@@ -113,7 +120,7 @@ export function useThumbnail() {
     crop: Crop = 'cover',
     originalUrl?: string | null,
   ): string | null {
-    if (!image?.sha256) return originalUrl ?? null
+    if (!image?.sha256 || isSvg(image, originalUrl)) return originalUrl ?? null
 
     const limit = limitFor(image, crop)
 
@@ -145,7 +152,7 @@ export function useThumbnail() {
   ): { src: string | null; srcset: string; sizes: string } {
     const base = sizesHint ?? `${Math.round(cssSize)}px`
 
-    if (!image?.sha256) {
+    if (!image?.sha256 || isSvg(image, originalUrl)) {
       return { src: originalUrl ?? null, srcset: '', sizes: base }
     }
 
@@ -196,6 +203,7 @@ export type Crop = 'cover' | 'contain'
 
 /** Что о картинке знает клиент: размеры и пределы приходят из API. */
 export interface ThumbSource {
+  mime?: string | null
   sha256?: string | null
   width?: number | null
   height?: number | null

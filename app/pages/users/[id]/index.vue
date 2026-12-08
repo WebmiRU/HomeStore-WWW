@@ -17,7 +17,7 @@
               <input
                 ref="avatarInput"
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/avif"
+                accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml,.svg"
                 class="avatar-file"
                 @change="onAvatarChange"
               />

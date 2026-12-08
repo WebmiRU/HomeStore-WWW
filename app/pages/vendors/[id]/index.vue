@@ -25,7 +25,7 @@
               <input
                 ref="logoInput"
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/avif"
+                accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml,.svg"
                 class="logo-file"
                 @change="onLogoChange"
               />

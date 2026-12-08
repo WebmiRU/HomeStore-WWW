@@ -9,7 +9,7 @@
         v-if="!readonly"
         ref="fileInput"
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/avif"
+        accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml,.svg"
         multiple
         class="file-input"
         @change="onFileChange"
